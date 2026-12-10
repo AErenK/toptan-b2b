@@ -1,0 +1,460 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* ToptanB2BApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* ToptanB2BApp.swift */; };
+		A10000020000000000000001 /* ToptanTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* ToptanTheme.swift */; };
+		A10000030000000000000001 /* FirebaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* FirebaseService.swift */; };
+		A10000040000000000000001 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* AppState.swift */; };
+		A10000050000000000000001 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* RootView.swift */; };
+		A10000060000000000000001 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* SplashView.swift */; };
+		A10000070000000000000001 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* LoginView.swift */; };
+		A10000080000000000000001 /* RegisterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* RegisterView.swift */; };
+		A10000090000000000000001 /* CustomerTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* CustomerTabView.swift */; };
+		A10000100000000000000001 /* CustomerHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* CustomerHomeView.swift */; };
+		A10000110000000000000001 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* CatalogView.swift */; };
+		A10000120000000000000001 /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* ProductDetailView.swift */; };
+		A10000130000000000000001 /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* CartView.swift */; };
+		A10000140000000000000001 /* OrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* OrdersView.swift */; };
+		A10000150000000000000001 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* ProfileView.swift */; };
+		A10000160000000000000001 /* WholesalerHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* WholesalerHomeView.swift */; };
+		A10000170000000000000001 /* WholesalerCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* WholesalerCatalogView.swift */; };
+		A10000180000000000000001 /* AddProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* AddProductView.swift */; };
+		A10000190000000000000001 /* WholesalerOrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* WholesalerOrdersView.swift */; };
+		A10000200000000000000001 /* WholesalerCustomersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* WholesalerCustomersView.swift */; };
+		A10000210000000000000001 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B00000030000000000000001 /* GoogleService-Info.plist */; };
+		A10000220000000000000001 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1E53B72130CB33A700C76EF2 /* FirebaseAuth */; };
+		A10000230000000000000001 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1E53B72230CB33A700C76EF2 /* FirebaseCore */; };
+		A10000240000000000000001 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1E53B72330CB33A700C76EF2 /* FirebaseFirestore */; };
+		A10000250000000000000001 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 1E53B72430CB33A700C76EF2 /* FirebaseStorage */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B00000010000000000000001 /* ToptanB2B.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ToptanB2B.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00000020000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000010000000000000001 /* ToptanB2BApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToptanB2BApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* ToptanTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToptanTheme.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* FirebaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseService.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* RegisterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterView.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* CustomerTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerTabView.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* CustomerHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerHomeView.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
+		B10000120000000000000001 /* ProductDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductDetailView.swift; sourceTree = "<group>"; };
+		B10000130000000000000001 /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
+		B10000140000000000000001 /* OrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersView.swift; sourceTree = "<group>"; };
+		B10000150000000000000001 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		B10000160000000000000001 /* WholesalerHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesalerHomeView.swift; sourceTree = "<group>"; };
+		B10000170000000000000001 /* WholesalerCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesalerCatalogView.swift; sourceTree = "<group>"; };
+		B10000180000000000000001 /* AddProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddProductView.swift; sourceTree = "<group>"; };
+		B10000190000000000000001 /* WholesalerOrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesalerOrdersView.swift; sourceTree = "<group>"; };
+		B10000200000000000000001 /* WholesalerCustomersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WholesalerCustomersView.swift; sourceTree = "<group>"; };
+		B00000030000000000000001 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		C00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C00000020000000000000001 /* ToptanB2B */,
+				C00000030000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C00000020000000000000001 /* ToptanB2B */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* ToptanB2BApp.swift */,
+				B00000020000000000000001 /* Info.plist */,
+				B00000030000000000000001 /* GoogleService-Info.plist */,
+				C00000040000000000000001 /* Theme */,
+				C00000050000000000000001 /* Services */,
+				C00000060000000000000001 /* ViewModels */,
+				C00000070000000000000001 /* Views */,
+			);
+			path = ToptanB2B;
+			sourceTree = "<group>";
+		};
+		C00000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B00000010000000000000001 /* ToptanB2B.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C00000040000000000000001 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B10000020000000000000001 /* ToptanTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		C00000050000000000000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10000030000000000000001 /* FirebaseService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		C00000060000000000000001 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000001 /* AppState.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		C00000070000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				C00000080000000000000001 /* Auth */,
+				C00000090000000000000001 /* Customer */,
+				C00000100000000000000001 /* Wholesaler */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		C00000080000000000000001 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				B10000050000000000000001 /* RootView.swift */,
+				B10000060000000000000001 /* SplashView.swift */,
+				B10000070000000000000001 /* LoginView.swift */,
+				B10000080000000000000001 /* RegisterView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		C00000090000000000000001 /* Customer */ = {
+			isa = PBXGroup;
+			children = (
+				B10000090000000000000001 /* CustomerTabView.swift */,
+				B10000100000000000000001 /* CustomerHomeView.swift */,
+				B10000110000000000000001 /* CatalogView.swift */,
+				B10000120000000000000001 /* ProductDetailView.swift */,
+				B10000130000000000000001 /* CartView.swift */,
+				B10000140000000000000001 /* OrdersView.swift */,
+				B10000150000000000000001 /* ProfileView.swift */,
+			);
+			path = Customer;
+			sourceTree = "<group>";
+		};
+		C00000100000000000000001 /* Wholesaler */ = {
+			isa = PBXGroup;
+			children = (
+				B10000160000000000000001 /* WholesalerHomeView.swift */,
+				B10000170000000000000001 /* WholesalerCatalogView.swift */,
+				B10000180000000000000001 /* AddProductView.swift */,
+				B10000190000000000000001 /* WholesalerOrdersView.swift */,
+				B10000200000000000000001 /* WholesalerCustomersView.swift */,
+			);
+			path = Wholesaler;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D00000010000000000000001 /* ToptanB2B */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E00000020000000000000001 /* Build configuration list for PBXNativeTarget "ToptanB2B" */;
+			buildPhases = (
+				F00000010000000000000001 /* Compile Kotlin Framework */,
+				F00000020000000000000001 /* Sources */,
+				F00000030000000000000001 /* Resources */,
+				F00000040000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ToptanB2B;
+			packageProductDependencies = (
+				1E53B72130CB33A700C76EF2 /* FirebaseAuth */,
+				1E53B72230CB33A700C76EF2 /* FirebaseCore */,
+				1E53B72330CB33A700C76EF2 /* FirebaseFirestore */,
+				1E53B72430CB33A700C76EF2 /* FirebaseStorage */,
+			);
+			productName = ToptanB2B;
+			productReference = B00000010000000000000001 /* ToptanB2B.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D00000020000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = E00000010000000000000001 /* Build configuration list for PBXProject "ToptanB2B" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = tr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				tr,
+				en,
+				Base,
+			);
+			mainGroup = C00000010000000000000001;
+			packageReferences = (
+				1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			productRefGroup = C00000030000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D00000010000000000000001 /* ToptanB2B */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F00000010000000000000001 /* Compile Kotlin Framework */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Compile Kotlin Framework";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build there because OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED is YES\"\n  exit 0\nfi\nif [ -z \"$JAVA_HOME\" ]; then\n  if [ -d \"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ]; then\n    export JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\n  elif [ -d \"$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ]; then\n    export JAVA_HOME=\"$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\n  elif /usr/libexec/java_home >/dev/null 2>&1; then\n    export JAVA_HOME=\"$(/usr/libexec/java_home)\"\n  fi\nfi\nexport PATH=\"$JAVA_HOME/bin:$PATH\"\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F00000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* ToptanB2BApp.swift in Sources */,
+				A10000020000000000000001 /* ToptanTheme.swift in Sources */,
+				A10000030000000000000001 /* FirebaseService.swift in Sources */,
+				A10000040000000000000001 /* AppState.swift in Sources */,
+				A10000050000000000000001 /* RootView.swift in Sources */,
+				A10000060000000000000001 /* SplashView.swift in Sources */,
+				A10000070000000000000001 /* LoginView.swift in Sources */,
+				A10000080000000000000001 /* RegisterView.swift in Sources */,
+				A10000090000000000000001 /* CustomerTabView.swift in Sources */,
+				A10000100000000000000001 /* CustomerHomeView.swift in Sources */,
+				A10000110000000000000001 /* CatalogView.swift in Sources */,
+				A10000120000000000000001 /* ProductDetailView.swift in Sources */,
+				A10000130000000000000001 /* CartView.swift in Sources */,
+				A10000140000000000000001 /* OrdersView.swift in Sources */,
+				A10000150000000000000001 /* ProfileView.swift in Sources */,
+				A10000160000000000000001 /* WholesalerHomeView.swift in Sources */,
+				A10000170000000000000001 /* WholesalerCatalogView.swift in Sources */,
+				A10000180000000000000001 /* AddProductView.swift in Sources */,
+				A10000190000000000000001 /* WholesalerOrdersView.swift in Sources */,
+				A10000200000000000000001 /* WholesalerCustomersView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F00000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000210000000000000001 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F00000040000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000220000000000000001 /* FirebaseAuth in Frameworks */,
+				A10000230000000000000001 /* FirebaseCore in Frameworks */,
+				A10000240000000000000001 /* FirebaseFirestore in Frameworks */,
+				A10000250000000000000001 /* FirebaseStorage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E10000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 87RLT99633;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ToptanB2B/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.toptan.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E10000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 87RLT99633;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ToptanB2B/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					Shared,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.toptan.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E00000010000000000000001 /* Build configuration list for PBXProject "ToptanB2B" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000010000000000000001 /* Debug */,
+				E10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E00000020000000000000001 /* Build configuration list for PBXNativeTarget "ToptanB2B" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E10000030000000000000001 /* Debug */,
+				E10000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1E53B72130CB33A700C76EF2 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		1E53B72230CB33A700C76EF2 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		1E53B72330CB33A700C76EF2 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		1E53B72430CB33A700C76EF2 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1E53B72030CB33A700C76EF2 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D00000020000000000000001 /* Project object */;
+}

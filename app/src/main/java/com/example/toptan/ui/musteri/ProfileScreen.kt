@@ -48,8 +48,8 @@ fun ProfileScreen(
     var isCompanyInfoExpanded by remember { mutableStateOf(false) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
 
-    val maxLimit = 50000.0
-    var cariLimit by remember { mutableStateOf(maxLimit) }
+    var maxLimit by remember { mutableStateOf(50000.0) }
+    var cariLimit by remember { mutableStateOf(50000.0) }
     var sirketUnvani by remember { mutableStateOf("Yükleniyor...") }
     var vergiDairesi by remember { mutableStateOf("-") }
     var vergiNo by remember { mutableStateOf("-") }
@@ -65,15 +65,16 @@ fun ProfileScreen(
     var editTelefon by remember { mutableStateOf("") }
     var isUpdating by remember { mutableStateOf(false) }
 
-    val kullanilanLimit = maxLimit - cariLimit
-    val kullanimOrani = (kullanilanLimit / maxLimit).toFloat().coerceIn(0f, 1f)
+    val vipSummary = com.example.toptan.shared.domain.VipTierCalculator.calculate(cariLimit, maxLimit)
+    val kullanilanLimit = vipSummary.usedLimit
+    val kullanimOrani = (vipSummary.usagePercentage / 100f).coerceIn(0f, 1f)
     val formatliLimit = NumberFormat.getNumberInstance(Locale.forLanguageTag("tr-TR")).format(cariLimit)
     val formatliKullanilan = NumberFormat.getNumberInstance(Locale.forLanguageTag("tr-TR")).format(kullanilanLimit)
 
-    val (vipSeviye, vipRenk) = when {
-        kullanilanLimit >= 30000.0 -> Pair("PLATINUM", Color(0xFFE5E7EB))
-        kullanilanLimit >= 15000.0 -> Pair("GOLD", Color(0xFFF59E0B))
-        else -> Pair("SILVER", Color(0xFF94A3B8))
+    val (vipSeviye, vipRenk) = when (vipSummary.tier) {
+        com.example.toptan.shared.model.VipTier.PLATINUM -> Pair("PLATINUM", Color(0xFFE5E7EB))
+        com.example.toptan.shared.model.VipTier.GOLD -> Pair("GOLD", Color(0xFFF59E0B))
+        com.example.toptan.shared.model.VipTier.SILVER -> Pair("SILVER", Color(0xFF94A3B8))
     }
 
     LaunchedEffect(user?.uid) {
@@ -81,7 +82,10 @@ fun ProfileScreen(
             FirebaseFirestore.getInstance().collection("kullanicilar").document(user.uid)
                 .addSnapshotListener { snapshot, _ ->
                     if (snapshot != null && snapshot.exists()) {
-                        cariLimit = snapshot.getDouble("cariLimit") ?: maxLimit
+                        val fetchedLimit = snapshot.getDouble("cariLimit") ?: 50000.0
+                        val fetchedMax = snapshot.getDouble("maxCariLimit") ?: maxOf(50000.0, fetchedLimit)
+                        cariLimit = fetchedLimit
+                        maxLimit = fetchedMax
                         sirketUnvani = snapshot.getString("sirketUnvani") ?: "Şirket Adı Belirtilmemiş"
                         vergiDairesi = snapshot.getString("vergiDairesi") ?: "-"
                         vergiNo = snapshot.getString("vergiNo") ?: "-"

@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "toptan"
 include(":app")
+include(":shared")

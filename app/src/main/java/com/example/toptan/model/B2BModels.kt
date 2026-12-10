@@ -27,6 +27,13 @@ data class SepetOgesi(
     var secilenMiktar: Int = 0
 )
 
+data class SiparisKalemi(
+    val urunId: String = "",
+    val urunAdi: String = "",
+    val adet: Int = 0,
+    val birimFiyat: Double = 0.0
+)
+
 data class Siparis(
     val siparisId: String = "",
     val musteriUid: String = "",
@@ -41,7 +48,9 @@ data class Siparis(
 
     val toptanciId: String = "",
     val siparisOzeti: String = "",
+    val kalemler: List<SiparisKalemi> = emptyList(),
     val toplamTutar: Double = 0.0,
+    val uygulananIskonto: Double = 0.0,
     val durum: String = "",
     val tarih: Long = 0L
 )

@@ -4,6 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import com.example.toptan.model.Siparis
 import com.example.toptan.model.Urun
+import com.example.toptan.shared.domain.AnalyticsEngine
+import com.example.toptan.shared.domain.CsvProductParser
+import com.example.toptan.shared.model.OrderStatus
+import com.example.toptan.shared.model.SharedSiparis
+import com.example.toptan.shared.model.SharedSiparisKalemi
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -27,7 +32,6 @@ class ToptanciViewModel : ViewModel() {
     private val _yukleniyor = MutableStateFlow(false)
     val yukleniyor: StateFlow<Boolean> = _yukleniyor.asStateFlow()
 
-    // İstatistik Değişkenleri
     private val _toplamUrunSayisi = MutableStateFlow(0)
     val toplamUrunSayisi: StateFlow<Int> = _toplamUrunSayisi
 
@@ -37,7 +41,6 @@ class ToptanciViewModel : ViewModel() {
     private val _toplamCiro = MutableStateFlow(0.0)
     val toplamCiro: StateFlow<Double> = _toplamCiro
 
-    // Toptancının kendi ürünlerini tutan liste
     private val _toptanciUrunleri = MutableStateFlow<List<Urun>>(emptyList())
     val toptanciUrunleri: StateFlow<List<Urun>> = _toptanciUrunleri
     private val _toptanciSiparisleri = MutableStateFlow<List<Siparis>>(emptyList())
@@ -56,6 +59,7 @@ class ToptanciViewModel : ViewModel() {
     val enIyiMusteriler: StateFlow<List<Pair<String, Double>>> = _enIyiMusteriler.asStateFlow()
 
     init {
+        fcmTokenKaydet()
         istatistikleriGetir()
         toptanciUrunleriniGetir()
         siparisleriGetir()
@@ -69,8 +73,6 @@ class ToptanciViewModel : ViewModel() {
             if (task.isSuccessful) {
                 val token = task.result
                 val data = hashMapOf("fcmToken" to token)
-
-                // Firestore'da kullanicilar koleksiyonuna token'ı yazıyoruz
                 firestore.collection("kullanicilar").document(userId)
                     .set(data, SetOptions.merge())
             }
@@ -78,17 +80,16 @@ class ToptanciViewModel : ViewModel() {
     }
 
     fun siparisleriGetir() {
-        val toptanciId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val toptanciId = auth.currentUser?.uid ?: return
         _siparislerYukleniyor.value = true
 
-        FirebaseFirestore.getInstance().collection("siparisler")
+        firestore.collection("siparisler")
             .whereEqualTo("toptanciId", toptanciId)
             .addSnapshotListener { snapshot, _ ->
                 if (snapshot != null) {
                     val liste = snapshot.documents.mapNotNull { doc ->
                         doc.toObject(Siparis::class.java)?.copy(siparisId = doc.id)
                     }
-                    // En yeni siparişler en üstte görünsün diye tarihe göre sıralıyoruz
                     _toptanciSiparisleri.value = liste.sortedByDescending { it.tarih }
                     analizleriHesapla(liste)
                     _siparislerYukleniyor.value = false
@@ -97,25 +98,49 @@ class ToptanciViewModel : ViewModel() {
     }
 
     fun siparisDurumuGuncelle(siparisId: String, yeniDurum: String) {
-        FirebaseFirestore.getInstance().collection("siparisler").document(siparisId)
+        firestore.collection("siparisler").document(siparisId)
             .update("durum", yeniDurum)
     }
 
     fun siparisIptalEtVeIadeYap(siparis: Siparis) {
+        val toptanciId = auth.currentUser?.uid ?: return
+        if (OrderStatus.fromRaw(siparis.durum) == OrderStatus.CANCELLED) {
+            _mesaj.value = "Bu sipariş zaten iptal edilmiş."
+            return
+        }
+
         val batch = firestore.batch()
 
-        // 1. Siparişin durumunu "İptal Edildi" yap
         val siparisRef = firestore.collection("siparisler").document(siparis.siparisId)
-        batch.update(siparisRef, "durum", "İptal Edildi")
+        batch.update(siparisRef, "durum", OrderStatus.CANCELLED.raw)
 
-        // 2. Müşterinin cari limitine (kredisine) sipariş tutarını geri ekle (İADE)
         val musteriRef = firestore.collection("kullanicilar").document(siparis.musteriUid)
         batch.update(musteriRef, "cariLimit", FieldValue.increment(siparis.toplamTutar))
 
-        // 3. İşlemleri ateşle (İkisi aynı anda hatasız gerçekleşmek zorunda)
+        // Stok iadesi: kalemler varsa doğrudan ID ile, yoksa özet üzerinden ürün adına göre eşleştir
+        val kalemler = if (siparis.kalemler.isNotEmpty()) {
+            siparis.kalemler
+        } else {
+            AnalyticsEngine.parseSummaryPairs(siparis.siparisOzeti).mapNotNull { (ad, adet) ->
+                val eslesen = _toptanciUrunleri.value.firstOrNull {
+                    it.ad.equals(ad, ignoreCase = true) && it.toptanciId == toptanciId
+                }
+                eslesen?.let {
+                    com.example.toptan.model.SiparisKalemi(urunId = it.id, urunAdi = it.ad, adet = adet)
+                }
+            }
+        }
+
+        for (kalem in kalemler) {
+            if (kalem.urunId.isNotBlank() && kalem.adet > 0) {
+                val urunRef = firestore.collection("urunler").document(kalem.urunId)
+                batch.update(urunRef, "stok", FieldValue.increment(kalem.adet.toLong()))
+            }
+        }
+
         batch.commit()
             .addOnSuccessListener {
-                _mesaj.value = "Sipariş iptal edildi ve ${siparis.toplamTutar} ₺ müşteriye iade edildi."
+                _mesaj.value = "Sipariş iptal edildi; ${siparis.toplamTutar} ₺ ve ürün stokları iade edildi."
             }
             .addOnFailureListener { hata ->
                 _mesaj.value = "İptal işlemi başarısız: ${hata.message}"
@@ -136,9 +161,13 @@ class ToptanciViewModel : ViewModel() {
                     var bekleyen = 0
                     var ciro = 0.0
                     for (doc in snapshot.documents) {
-                        val durum = doc.getString("durum") ?: ""
+                        val durum = OrderStatus.fromRaw(doc.getString("durum"))
                         val tutar = doc.getDouble("toplamTutar") ?: 0.0
-                        if (durum != "Teslim Edildi") bekleyen++ else ciro += tutar
+                        when {
+                            durum == OrderStatus.CANCELLED -> Unit
+                            durum == OrderStatus.DELIVERED -> ciro += tutar
+                            durum.isActivePending -> bekleyen++
+                        }
                     }
                     _bekleyenSiparisSayisi.value = bekleyen
                     _toplamCiro.value = ciro
@@ -154,7 +183,9 @@ class ToptanciViewModel : ViewModel() {
             .addSnapshotListener { snapshot, hata ->
                 if (hata != null || snapshot == null) return@addSnapshotListener
 
-                val urunListesi = snapshot.documents.mapNotNull { it.toObject(Urun::class.java) }
+                val urunListesi = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Urun::class.java)?.copy(id = doc.id)
+                }
                 _toptanciUrunleri.value = urunListesi
             }
     }
@@ -240,7 +271,8 @@ class ToptanciViewModel : ViewModel() {
             "stok" to stok,
             "kategori" to kategori,
             "gorselUrl" to gorselUrl,
-            "eklenmeTarihi" to System.currentTimeMillis()
+            "eklenmeTarihi" to System.currentTimeMillis(),
+            "aktifMi" to true
         )
 
         yeniUrunRef.set(urun)
@@ -270,78 +302,65 @@ class ToptanciViewModel : ViewModel() {
     }
 
     fun analizleriHesapla(siparisler: List<Siparis>) {
-        val gecerliSiparisler = siparisler.filter { it.durum != "İptal Edildi" }
-
-        // 1. En İyi Müşteriler (Ciroya Göre)
-        val musteriCiroMap = gecerliSiparisler.groupBy { it.sirketUnvani }
-            .mapValues { entry -> entry.value.sumOf { it.toplamTutar } }
-        _enIyiMusteriler.value = musteriCiroMap.toList().sortedByDescending { it.second }.take(3)
-
-        // 2. En Çok Satan Ürünler (siparisOzeti parse ediliyor)
-        val urunSatisMap = mutableMapOf<String, Int>()
-        val regex = Regex("(\\d+)x\\s(.*?)(?:,|$)")
-
-        gecerliSiparisler.forEach { siparis ->
-            val matches = regex.findAll(siparis.siparisOzeti)
-            matches.forEach { match ->
-                val adet = match.groupValues[1].toIntOrNull() ?: 0
-                val urunAdi = match.groupValues[2].trim()
-                urunSatisMap[urunAdi] = urunSatisMap.getOrDefault(urunAdi, 0) + adet
-            }
+        val sharedOrders = siparisler.map { s ->
+            SharedSiparis(
+                siparisId = s.siparisId,
+                sirketUnvani = s.sirketUnvani,
+                siparisOzeti = s.siparisOzeti,
+                kalemler = s.kalemler.map {
+                    SharedSiparisKalemi(it.urunId, it.urunAdi, it.adet, it.birimFiyat)
+                },
+                toplamTutar = s.toplamTutar,
+                durum = s.durum,
+                tarih = s.tarih
+            )
         }
-        _enCokSatanUrunler.value = urunSatisMap.toList().sortedByDescending { it.second }.take(3)
+        val stats = AnalyticsEngine.calculateDashboardStats(sharedOrders)
+        _enCokSatanUrunler.value = stats.topProducts.map { it.urunAdi to it.toplamAdet }
+        _enIyiMusteriler.value = stats.topCustomers.map { it.sirketUnvani to it.toplamCiro }
     }
 
     fun topluUrunEkle(csvSatirlari: List<String>) {
         _yukleniyor.value = true
-        val toptanciId = auth.currentUser?.uid ?: return
-        val batch = firestore.batch()
-        var basariliSayi = 0
-
-        for (satir in csvSatirlari) {
-            if (satir.isBlank() || satir.contains("Ad,Fiyat", ignoreCase = true)) continue
-
-            val sutunlar = satir.split(",")
-            if (sutunlar.size >= 5) {
-                val ad = sutunlar[0].trim().replace("\uFEFF", "").replace("\"", "")
-                val fiyat = sutunlar[1].trim().replace("\"", "").toDoubleOrNull() ?: 0.0
-                val minAlim = sutunlar[2].trim().replace("\"", "").toIntOrNull() ?: 1
-                val stok = sutunlar[3].trim().replace("\"", "").toIntOrNull() ?: 0
-                val kategori = sutunlar[4].trim().replace("\"", "")
-                val gorselUrl = if (sutunlar.size >= 6) sutunlar[5].trim().replace("\"", "") else ""
-
-                val yeniUrunRef = firestore.collection("urunler").document()
-                val urunMap = hashMapOf(
-                    "id" to yeniUrunRef.id,
-                    "toptanciId" to toptanciId,
-                    "ad" to ad,
-                    "fiyat" to fiyat,
-                    "minAlimMiktari" to minAlim,
-                    "stok" to stok,
-                    "kategori" to kategori,
-                    "gorselUrl" to gorselUrl,
-                    "eklenmeTarihi" to System.currentTimeMillis(),
-                    "aktifMi" to true
-                )
-                batch.set(yeniUrunRef, urunMap)
-                basariliSayi++
-            }
+        val toptanciId = auth.currentUser?.uid ?: run {
+            _yukleniyor.value = false
+            return
         }
 
-        if (basariliSayi > 0) {
-            batch.commit()
-                .addOnSuccessListener {
-                    _yukleniyor.value = false
-                    _mesaj.value = "$basariliSayi ürün sisteminize başarıyla işlendi! (başarılı)"
-                }
-                .addOnFailureListener {
-                    _yukleniyor.value = false
-                    _mesaj.value = "Toplu yükleme başarısız: ${it.message}"
-                }
-        } else {
+        val parsed = CsvProductParser.parse(csvSatirlari, toptanciId, System.currentTimeMillis())
+        if (parsed.products.isEmpty()) {
             _yukleniyor.value = false
             _mesaj.value = "Dosya formatı hatalı. (Sütunlar: Ad,Fiyat,MinAlim,Stok,Kategori)"
+            return
         }
+
+        val batch = firestore.batch()
+        for (urun in parsed.products) {
+            val yeniUrunRef = firestore.collection("urunler").document()
+            val urunMap = hashMapOf(
+                "id" to yeniUrunRef.id,
+                "toptanciId" to urun.toptanciId,
+                "ad" to urun.ad,
+                "fiyat" to urun.fiyat,
+                "minAlimMiktari" to urun.minAlimMiktari,
+                "stok" to urun.stok,
+                "kategori" to urun.kategori,
+                "gorselUrl" to urun.gorselUrl,
+                "eklenmeTarihi" to urun.eklenmeTarihi,
+                "aktifMi" to true
+            )
+            batch.set(yeniUrunRef, urunMap)
+        }
+
+        batch.commit()
+            .addOnSuccessListener {
+                _yukleniyor.value = false
+                _mesaj.value = "${parsed.products.size} ürün sisteminize başarıyla işlendi! (başarılı)"
+            }
+            .addOnFailureListener {
+                _yukleniyor.value = false
+                _mesaj.value = "Toplu yükleme başarısız: ${it.message}"
+            }
     }
 
     fun mesajiTemizle() {

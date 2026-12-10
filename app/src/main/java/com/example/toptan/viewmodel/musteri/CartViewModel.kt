@@ -1,12 +1,16 @@
 package com.example.toptan.viewmodel.musteri
 
 import androidx.lifecycle.ViewModel
+import com.example.toptan.model.Urun
+import com.example.toptan.shared.domain.CartEngine
+import com.example.toptan.shared.model.OrderStatus
+import com.example.toptan.shared.model.SharedSepetOgesi
+import com.example.toptan.shared.model.SharedUrun
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import com.example.toptan.model.Urun
 import kotlinx.coroutines.flow.asStateFlow
 
 data class SepetOgesi(val urun: Urun, var secilenMiktar: Int)
@@ -37,6 +41,38 @@ class CartViewModel : ViewModel() {
         kullaniciBilgileriniDinle()
     }
 
+    private fun Urun.toShared(): SharedUrun = SharedUrun(
+        id = id,
+        toptanciId = toptanciId,
+        ad = ad,
+        fiyat = fiyat,
+        minAlimMiktari = minAlimMiktari,
+        stok = stok,
+        kategori = kategori,
+        gorselUrl = gorselUrl,
+        eklenmeTarihi = eklenmeTarihi,
+        aktifMi = aktifMi
+    )
+
+    private fun SharedUrun.toApp(): Urun = Urun(
+        id = id,
+        toptanciId = toptanciId,
+        ad = ad,
+        fiyat = fiyat,
+        minAlimMiktari = minAlimMiktari,
+        stok = stok,
+        kategori = kategori,
+        gorselUrl = gorselUrl,
+        eklenmeTarihi = eklenmeTarihi,
+        aktifMi = aktifMi
+    )
+
+    private fun List<SepetOgesi>.toShared(): List<SharedSepetOgesi> =
+        map { SharedSepetOgesi(it.urun.toShared(), it.secilenMiktar) }
+
+    private fun List<SharedSepetOgesi>.toApp(): List<SepetOgesi> =
+        map { SepetOgesi(it.urun.toApp(), it.secilenMiktar) }
+
     private fun kullaniciBilgileriniDinle() {
         val uid = auth.currentUser?.uid ?: return
         firestore.collection("kullanicilar").document(uid).addSnapshotListener { snap, _ ->
@@ -56,69 +92,36 @@ class CartViewModel : ViewModel() {
     }
 
     fun sepeteEkle(urun: Urun) {
-        val mevcutListe = _sepet.value.toMutableList()
-
-        if (mevcutListe.isEmpty()) {
-            toptanciKuraliniGetir(urun.toptanciId)
-        } else {
-            val sepettekiToptanciId = mevcutListe.first().urun.toptanciId
-            if (urun.toptanciId != sepettekiToptanciId) {
-                _siparisMesaji.value = "Sepetinizde farklı bir toptancıya ait ürün var. Lütfen önce mevcut sepetinizi temizleyin."
-                return
-            }
-        }
-
-        if (urun.stok < urun.minAlimMiktari) {
-            _siparisMesaji.value = "Bu ürün için yeterli stok bulunmuyor."
+        val wasEmpty = _sepet.value.isEmpty()
+        val result = CartEngine.addItem(_sepet.value.toShared(), urun.toShared(), _iskontoOrani.value)
+        if (result.isError) {
+            _siparisMesaji.value = result.message
             return
         }
-
-        val index = mevcutListe.indexOfFirst { it.urun.id == urun.id }
-        if (index != -1) {
-            val eskiOge = mevcutListe[index]
-            val yeniMiktar = eskiOge.secilenMiktar + urun.minAlimMiktari
-            if (yeniMiktar > urun.stok) {
-                _siparisMesaji.value = "Stok limitine ulaştınız. Daha fazla ekleyemezsiniz."
-            } else {
-                mevcutListe[index] = eskiOge.copy(secilenMiktar = yeniMiktar)
-            }
-        } else {
-            mevcutListe.add(SepetOgesi(urun, urun.minAlimMiktari))
+        if (wasEmpty) {
+            toptanciKuraliniGetir(urun.toptanciId)
         }
-
-        _sepet.value = mevcutListe
-        hesaplaToplamTutar()
+        _sepet.value = result.items.toApp()
+        _toplamTutar.value = result.totalAmount
     }
 
     fun miktarArtir(urunId: String) {
-        _sepet.value = _sepet.value.map {
-            if (it.urun.id == urunId) {
-                if (it.secilenMiktar + 1 <= it.urun.stok) {
-                    it.copy(secilenMiktar = it.secilenMiktar + 1)
-                } else {
-                    _siparisMesaji.value = "Mevcut stok miktarını aşamazsınız."
-                    it
-                }
-            } else it
+        val result = CartEngine.incrementItem(_sepet.value.toShared(), urunId, _iskontoOrani.value)
+        if (result.isError) {
+            _siparisMesaji.value = result.message
         }
-        hesaplaToplamTutar()
+        _sepet.value = result.items.toApp()
+        _toplamTutar.value = result.totalAmount
     }
 
     fun miktarAzalt(urunId: String) {
-        _sepet.value = _sepet.value.map {
-            if (it.urun.id == urunId && it.secilenMiktar > it.urun.minAlimMiktari) {
-                it.copy(secilenMiktar = it.secilenMiktar - 1)
-            } else it
-        }
-        hesaplaToplamTutar()
+        val result = CartEngine.decrementItem(_sepet.value.toShared(), urunId, _iskontoOrani.value)
+        _sepet.value = result.items.toApp()
+        _toplamTutar.value = result.totalAmount
     }
 
     private fun hesaplaToplamTutar() {
-        val oran = _iskontoOrani.value
-        _toplamTutar.value = _sepet.value.sumOf {
-            val indirimliFiyat = it.urun.fiyat * (1 - (oran / 100.0))
-            indirimliFiyat * it.secilenMiktar
-        }
+        _toplamTutar.value = CartEngine.calculateTotal(_sepet.value.toShared(), _iskontoOrani.value)
     }
 
     fun siparisiTamamla(toplamTutar: Double, sepetOzet: String) {
@@ -128,7 +131,8 @@ class CartViewModel : ViewModel() {
             return
         }
 
-        val toptanciId = _sepet.value.firstOrNull()?.urun?.toptanciId
+        val currentItems = _sepet.value
+        val toptanciId = currentItems.firstOrNull()?.urun?.toptanciId
         if (toptanciId == null) {
             _siparisMesaji.value = "Hata: Sipariş verilecek toptancı bulunamadı."
             return
@@ -140,59 +144,80 @@ class CartViewModel : ViewModel() {
             return
         }
 
-        _siparisMesaji.value = "Cari limitiniz kontrol ediliyor..."
+        _siparisMesaji.value = "Stok ve cari limitiniz kontrol ediliyor..."
         val kullaniciRef = firestore.collection("kullanicilar").document(aktifKullanici.uid)
+        val siparisRef = firestore.collection("siparisler").document()
+        val iskonto = _iskontoOrani.value
+        val kalemMaps = CartEngine.buildOrderItems(currentItems.toShared(), iskonto).map {
+            hashMapOf(
+                "urunId" to it.urunId,
+                "urunAdi" to it.urunAdi,
+                "adet" to it.adet,
+                "birimFiyat" to it.birimFiyat
+            )
+        }
 
-        kullaniciRef.get().addOnSuccessListener { snapshot ->
-            val mevcutLimit = if (snapshot.exists() && snapshot.contains("cariLimit")) {
-                snapshot.getDouble("cariLimit") ?: 50000.0
+        // Atomik Transaction: hem cari limit hem de tüm ürün stokları eşzamanlı olarak doğrulanıp düşülür
+        firestore.runTransaction { transaction ->
+            val userSnap = transaction.get(kullaniciRef)
+            val mevcutLimit = if (userSnap.exists() && userSnap.contains("cariLimit")) {
+                userSnap.getDouble("cariLimit") ?: 50000.0
             } else {
                 50000.0
             }
 
             if (toplamTutar > mevcutLimit) {
-                _siparisMesaji.value = "Hata: Cari limitiniz yetersiz! (Kalan Limit: $mevcutLimit ₺)"
-                return@addOnSuccessListener
+                throw FirebaseFirestoreException(
+                    "Cari limitiniz yetersiz! (Kalan Limit: $mevcutLimit ₺)",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
             }
 
-            _siparisMesaji.value = "Siparişiniz işleniyor..."
-            val batch = firestore.batch()
+            val urunSnapshots = currentItems.map { oge ->
+                val urunRef = firestore.collection("urunler").document(oge.urun.id)
+                Triple(oge, urunRef, transaction.get(urunRef))
+            }
 
-            batch.update(kullaniciRef, "cariLimit", FieldValue.increment(-toplamTutar))
+            for ((oge, urunRef, urunSnap) in urunSnapshots) {
+                val guncelStok = urunSnap.getLong("stok") ?: 0L
+                if (guncelStok < oge.secilenMiktar) {
+                    throw FirebaseFirestoreException(
+                        "${oge.urun.ad} için yeterli stok kalmadı (Mevcut: $guncelStok).",
+                        FirebaseFirestoreException.Code.ABORTED
+                    )
+                }
+                transaction.update(urunRef, "stok", guncelStok - oge.secilenMiktar)
+            }
 
-            val siparisRef = firestore.collection("siparisler").document()
+            transaction.update(kullaniciRef, "cariLimit", mevcutLimit - toplamTutar)
+
             val yeniSiparis = hashMapOf(
                 "siparisId" to siparisRef.id,
                 "musteriUid" to aktifKullanici.uid,
                 "musteriEmail" to (aktifKullanici.email ?: "Bilinmiyor"),
-                "sirketUnvani" to (snapshot.getString("sirketUnvani") ?: "Belirtilmemiş Şirket"),
-                "teslimatAdresi" to (snapshot.getString("adres") ?: "Adres Belirtilmemiş"),
-                "vergiNo" to (snapshot.getString("vergiNo") ?: "-"),
-                "vergiDairesi" to (snapshot.getString("vergiDairesi") ?: "-"),
-                "yetkiliKisi" to (snapshot.getString("yetkiliKisi") ?: "Belirtilmemiş"),
-                "telefon" to (snapshot.getString("telefon") ?: "Belirtilmemiş"),
+                "sirketUnvani" to (userSnap.getString("sirketUnvani") ?: "Belirtilmemiş Şirket"),
+                "teslimatAdresi" to (userSnap.getString("adres") ?: "Adres Belirtilmemiş"),
+                "vergiNo" to (userSnap.getString("vergiNo") ?: "-"),
+                "vergiDairesi" to (userSnap.getString("vergiDairesi") ?: "-"),
+                "yetkiliKisi" to (userSnap.getString("yetkiliKisi") ?: "Belirtilmemiş"),
+                "telefon" to (userSnap.getString("telefon") ?: "Belirtilmemiş"),
                 "toptanciId" to toptanciId,
                 "siparisOzeti" to sepetOzet,
+                "kalemler" to kalemMaps,
                 "toplamTutar" to toplamTutar,
-                "uygulananIskonto" to _iskontoOrani.value,
-                "durum" to "Hazırlanıyor",
+                "uygulananIskonto" to iskonto,
+                "durum" to OrderStatus.PREPARING.raw,
                 "tarih" to System.currentTimeMillis()
             )
-            batch.set(siparisRef, yeniSiparis)
-
-            for (oge in _sepet.value) {
-                val urunRef = firestore.collection("urunler").document(oge.urun.id)
-                batch.update(urunRef, "stok", FieldValue.increment(-oge.secilenMiktar.toLong()))
-            }
-
-            batch.commit().addOnSuccessListener {
-                _siparisBasarili.value = true
-                _siparisMesaji.value = "Siparişiniz Açık Hesabınıza (Cari) işlenerek onaylandı."
-                sepetiTemizle()
-            }.addOnFailureListener { hata ->
-                _siparisMesaji.value = "Sipariş tamamlanırken hata oluştu: ${hata.message}"
-            }
-        }.addOnFailureListener { _siparisMesaji.value = "Kullanıcı bilgileri alınamadı." }
+            transaction.set(siparisRef, yeniSiparis)
+            null
+        }.addOnSuccessListener {
+            _siparisBasarili.value = true
+            _siparisMesaji.value = "Siparişiniz Açık Hesabınıza (Cari) işlenerek onaylandı."
+            sepetiTemizle()
+        }.addOnFailureListener { hata ->
+            _siparisMesaji.value = "Hata: ${hata.message}"
+        }
     }
 
     fun gecmisSiparisiTekrarla(siparisOzeti: String, toptanciId: String, onSuccess: () -> Unit) {
@@ -202,37 +227,23 @@ class CartViewModel : ViewModel() {
             .whereEqualTo("aktifMi", true)
             .get()
             .addOnSuccessListener { snapshot ->
-                val guncelUrunler = snapshot.documents.mapNotNull { it.toObject(Urun::class.java)?.copy(id = it.id) }
-                val yeniSepet = mutableListOf<SepetOgesi>()
-                var bulunamayanUrunler = false
-
-                val regex = Regex("(\\d+)x\\s(.*?)(?:,|$)")
-                val matches = regex.findAll(siparisOzeti)
-
-                for (match in matches) {
-                    val eskiAdet = match.groupValues[1].toIntOrNull() ?: continue
-                    val urunAdi = match.groupValues[2].trim()
-                    val eslesenUrun = guncelUrunler.find { it.ad.equals(urunAdi, ignoreCase = true) }
-
-                    if (eslesenUrun != null && eslesenUrun.stok > 0) {
-                        var eklenecekAdet = if (eskiAdet > eslesenUrun.stok) eslesenUrun.stok else eskiAdet
-                        if (eklenecekAdet < eslesenUrun.minAlimMiktari) eklenecekAdet = eslesenUrun.minAlimMiktari
-
-                        if (eklenecekAdet <= eslesenUrun.stok) {
-                            yeniSepet.add(SepetOgesi(eslesenUrun, eklenecekAdet))
-                        } else { bulunamayanUrunler = true }
-                    } else { bulunamayanUrunler = true }
+                val guncelUrunler = snapshot.documents.mapNotNull {
+                    it.toObject(Urun::class.java)?.copy(id = it.id)?.toShared()
                 }
-
-                if (yeniSepet.isNotEmpty()) {
-                    _sepet.value = yeniSepet
-                    hesaplaToplamTutar()
-                    toptanciKuraliniGetir(toptanciId) // Sepeti doldurunca limiti de çek
-                    if (bulunamayanUrunler) _siparisMesaji.value = "Sipariş sepete kopyalandı ancak bazı ürünler stokta olmadığı için eksik eklendi."
-                    else _siparisMesaji.value = "Sipariş başarıyla sepetinize kopyalandı!"
+                val result = CartEngine.reorderFromHistory(
+                    structuredItems = emptyList(),
+                    legacySummary = siparisOzeti,
+                    catalogProducts = guncelUrunler,
+                    discountRate = _iskontoOrani.value
+                )
+                if (!result.isError && result.items.isNotEmpty()) {
+                    _sepet.value = result.items.toApp()
+                    _toplamTutar.value = result.totalAmount
+                    toptanciKuraliniGetir(toptanciId)
+                    _siparisMesaji.value = result.message
                     onSuccess()
                 } else {
-                    _siparisMesaji.value = "Bu siparişteki ürünlerin hiçbiri şu an stokta veya satışta değil."
+                    _siparisMesaji.value = result.message
                 }
             }
             .addOnFailureListener { _siparisMesaji.value = "Katalog kontrol edilirken hata oluştu." }
@@ -241,10 +252,10 @@ class CartViewModel : ViewModel() {
     fun mesajiTemizle() { _siparisMesaji.value = null }
     fun sepetiTemizle() { _sepet.value = emptyList(); _toptanciMinLimit.value = 0.0; hesaplaToplamTutar() }
     fun urunuSil(silinecekUrunId: String) {
-        val yeniListe = _sepet.value.filter { it.urun.id != silinecekUrunId }
-        _sepet.value = yeniListe
-        if (yeniListe.isEmpty()) _toptanciMinLimit.value = 0.0
-        hesaplaToplamTutar()
+        val result = CartEngine.removeItem(_sepet.value.toShared(), silinecekUrunId, _iskontoOrani.value)
+        _sepet.value = result.items.toApp()
+        if (_sepet.value.isEmpty()) _toptanciMinLimit.value = 0.0
+        _toplamTutar.value = result.totalAmount
     }
     fun siparisBasariliDurumunuSifirla() { _siparisBasarili.value = false }
 }
